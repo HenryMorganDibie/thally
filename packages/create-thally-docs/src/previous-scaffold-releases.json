@@ -1,6 +1,26 @@
 [
   {
     "schemaVersion": 1,
+    "id": "2026-11-27.f7bc567c.ee5d84af",
+    "source": {
+      "repository": "thallylabs/starter",
+      "commitSha": "f7bc567cbce8d7c1e0d81f71cec9980d0713579b",
+      "treeSha": "24022c15c996ec7f73bd708e22fa6abc6fd2bf48",
+      "archiveUrl": "https://codeload.github.com/thallylabs/starter/tar.gz/f7bc567cbce8d7c1e0d81f71cec9980d0713579b",
+      "manifestPath": "starter-release.json",
+      "manifestSha256": "e625840962ef7f765ea0931163869559f95a6c488cbf61b81adcbb586182758d"
+    },
+    "runtime": {
+      "repository": "thallylabs/thally",
+      "commitSha": "ee5d84af82562dce1879e09ac12a13f2da35a0ff",
+      "treeSha": "cc5908080b185695b20c76d68358f4a92e32f32d",
+      "contentSource": "assets",
+      "identityContractVersion": 1
+    },
+    "starterVersion": 4
+  },
+  {
+    "schemaVersion": 1,
     "id": "2026-11-26.90a779ca.af0e07ef",
     "source": {
       "repository": "thallylabs/starter",
