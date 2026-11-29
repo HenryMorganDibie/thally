@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "2026-11-28.bb5b9157.0f452672",
+  "id": "2026-11-29.f022d842.4276e3ad",
   "source": {
     "repository": "thallylabs/starter",
-    "commitSha": "bb5b9157dd91795d474e9b42b2dbffca819872ef",
-    "treeSha": "42e6032dcb17014224533dfe3d57b281ea29c558",
-    "archiveUrl": "https://codeload.github.com/thallylabs/starter/tar.gz/bb5b9157dd91795d474e9b42b2dbffca819872ef",
+    "commitSha": "f022d842068ea2f48d9ed92b665743e23bc1b5ec",
+    "treeSha": "336947e04005865f68b8eeb4bb3f0074be7dd986",
+    "archiveUrl": "https://codeload.github.com/thallylabs/starter/tar.gz/f022d842068ea2f48d9ed92b665743e23bc1b5ec",
     "manifestPath": "starter-release.json",
-    "manifestSha256": "50469789126e9d2288d6afd1bc4cad8cec0fe805c7321b04969efab491997b14"
+    "manifestSha256": "747e4f0c55330ceb7b8441ba0baa70adf881320e0796846b833344cbf6b32779"
   },
   "runtime": {
     "repository": "thallylabs/thally",
-    "commitSha": "0f4526722a8ab15d6e4c46f72126e110e1eb6a5a",
-    "treeSha": "c6c98176df66fb999ff3771f76c5830f2f4123f9",
+    "commitSha": "4276e3ad6958f4d52b674e2406ced5196c48b0fd",
+    "treeSha": "4286c1dad55b7d7cab9f13a3f160c994739bc331",
     "contentSource": "assets",
     "identityContractVersion": 1
   },
