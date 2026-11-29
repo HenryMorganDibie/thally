@@ -9,6 +9,8 @@
  */
 
 import type { Metadata } from 'next'
+import { SiteNameProvider } from '@/components/layout/use-site-name'
+import { resolveBuildSiteConfig } from '@/lib/site-config'
 import { JwtCallback } from './jwt-callback'
 
 export const metadata: Metadata = {
@@ -25,10 +27,15 @@ export const metadata: Metadata = {
 const CAPTURE_FRAGMENT = `(function(){try{var t=location.hash.slice(1);window.__thallyReaderHandoff=t;if(t){history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();`
 
 export default function JwtCallbackPage() {
+  // The callback sits outside SiteShell. Reuse its release-scoped identity
+  // without a database read, authentication lookup or blocking network call.
+  const siteName = resolveBuildSiteConfig().name
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: CAPTURE_FRAGMENT }} />
-      <JwtCallback />
+      <SiteNameProvider initialName={siteName}>
+        <JwtCallback />
+      </SiteNameProvider>
     </>
   )
 }

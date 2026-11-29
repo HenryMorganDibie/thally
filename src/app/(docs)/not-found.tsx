@@ -1,9 +1,13 @@
+/** Safe unknown-page guidance is identical for anonymous private and nonexistent paths. */
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { getDocFromParams } from '@/data/get-doc'
 import { DocLayout } from '@/components/docs/doc-layout'
 import { getReaderContext } from '@/lib/reader-auth/context'
-import { canReaderViewResolvedDoc, shouldOfferReaderSignIn } from '@/lib/reader-auth/page-gate'
+import {
+  canReaderViewResolvedDoc,
+  shouldOfferReaderSignIn,
+} from '@/lib/reader-auth/page-gate'
 
 export default async function DocsNotFound() {
   const reader = await getReaderContext()
@@ -19,13 +23,18 @@ export default async function DocsNotFound() {
   }
 
   return (
-    <div className="rounded-3xl border border-border/60 bg-muted/30 px-10 py-16 text-center shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-foreground/50">404</p>
-      <h1 className="mt-4 font-heading text-3xl font-semibold text-foreground">We misplaced that page</h1>
-      <p className="mt-2 text-sm text-foreground/70">
-        The document you asked for does not exist in this workspace yet. Try heading back to the docs home.
+    <div className="mx-auto w-full min-w-0 max-w-xl rounded-[var(--theme-radius-lg)] border border-border bg-card px-6 py-10 text-center sm:px-10 sm:py-14">
+      <p className="text-sm font-medium tabular-nums text-muted-foreground">
+        404
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <h1 className="mt-4 font-heading text-3xl font-semibold text-foreground">
+        Page not found
+      </h1>
+      <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+        This page may have moved, or the address may be incorrect. Head back to
+        the documentation to find your way.
+      </p>
+      <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
         <Button asChild>
           <Link href="/">Back to docs</Link>
         </Button>
@@ -41,5 +50,3 @@ export default async function DocsNotFound() {
     </div>
   )
 }
-
-

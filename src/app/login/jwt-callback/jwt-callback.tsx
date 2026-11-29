@@ -6,6 +6,8 @@
  */
 
 import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Logo } from '@/components/layout/logo'
 
 export function JwtCallback() {
   const [hasFailed, setHasFailed] = useState(false)
@@ -39,18 +41,43 @@ export function JwtCallback() {
   }, [])
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 text-center">
-      {hasFailed ? (
-        <div>
-          <h1 className="font-heading text-2xl font-semibold text-foreground">Sign-in failed</h1>
-          <p className="mt-2 text-sm text-muted-foreground">The sign-in link was invalid or has expired.</p>
-          {/* A document navigation: the sign-in route redirects off-site, which client routing cannot follow. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="mt-6 inline-block text-sm underline" href="/api/reader/login">Try again</a>
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:px-6">
+      <section className="w-full min-w-0 max-w-md rounded-[var(--theme-radius-lg)] border border-border bg-card p-6 sm:p-8">
+        <div className="mb-7 min-w-0 [&_span]:min-w-0 [&_span]:[overflow-wrap:anywhere]">
+          <Logo />
         </div>
-      ) : (
-        <p className="text-sm text-muted-foreground" role="status">Signing you in…</p>
-      )}
+        {hasFailed ? (
+          <div role="alert">
+            <h1 className="font-heading text-2xl font-semibold text-foreground">
+              Sign-in failed
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              The sign-in link was invalid or has expired. Start again to open
+              your documentation.
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <Button asChild>
+                {/* A document navigation: the sign-in route redirects off-site. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/api/reader/login">Try again</a>
+              </Button>
+              <Button asChild variant="ghost">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/">Back to docs</a>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div role="status" aria-busy="true">
+            <h1 className="font-heading text-2xl font-semibold text-foreground">
+              Signing you in…
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              We’re checking your access and opening your documentation.
+            </p>
+          </div>
+        )}
+      </section>
     </main>
   )
 }
