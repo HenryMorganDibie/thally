@@ -30,8 +30,8 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@thallylabs/mcp": "*",
-    "create-thally-docs": "*",
+    "@thallylabs/mcp": "0.10.153",
+    "create-thally-docs": "0.10.151",
     "zod-to-json-schema": "^3.23.0"
   },
   "devDependencies": {
