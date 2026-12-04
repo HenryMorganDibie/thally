@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+BASE_REF="${THALLY_RELEASE_BASE:-}"
+if [ -z "$BASE_REF" ]; then
+  if git rev-parse --verify upstream/main >/dev/null 2>&1; then
+    BASE_REF="upstream/main"
+  else
+    BASE_REF="origin/main"
+  fi
+fi
+
+if ! git rev-parse --verify "${BASE_REF}^{commit}" >/dev/null 2>&1; then
+  echo "Thally release preflight: cannot resolve $BASE_REF." >&2
+  echo "Fetch the base branch or set THALLY_RELEASE_BASE to a valid ref, then retry." >&2
+  exit 1
+fi
+
+echo "Thally release preflight: checking package changes against $BASE_REF."
+node .github/scripts/auto-bump-changed-packages.mjs --base "$BASE_REF"
+git add -- package-lock.json packages/*/package.json
