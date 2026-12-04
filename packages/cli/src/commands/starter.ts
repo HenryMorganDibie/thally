@@ -36,6 +36,8 @@ export function formatStarterUpdateResult(result: StarterUpdateResult): string {
     ...formatPaths('Delete', result.plan.deletePaths),
     ...formatPaths('Conflicts', result.plan.conflictPaths),
     ...formatPaths('Manual review', result.plan.manualReviewPaths),
+    ...formatPaths('Refreshed owner files (unchanged since your last release)', result.plan.pristineRefreshPaths ?? []),
+    ...formatPaths('Owner files changed upstream (you edited these; review and copy changes manually)', result.plan.ownerReviewPaths ?? []),
     '',
   ]
   if (result.applied) {
