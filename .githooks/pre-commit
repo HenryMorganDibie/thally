@@ -21,4 +21,3 @@ fi
 
 echo "Thally release preflight: checking package changes against $BASE_REF."
 node .github/scripts/auto-bump-changed-packages.mjs --base "$BASE_REF"
-git add -- package-lock.json packages/*/package.json
