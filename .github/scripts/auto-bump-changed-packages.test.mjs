@@ -100,3 +100,60 @@ test('preserves an intentional higher version and refuses a version downgrade', 
     changedPaths: ['packages/cli/src/index.ts'],
   }), /behind its base version/)
 })
+
+test('repins private workspace consumers and their lockfile entries without releasing them', () => {
+  const currentPackages = [
+    pkg('packages/cli', { name: '@thallylabs/cli', version: '0.8.153' }),
+    pkg('packages/internal', {
+      name: '@thallylabs/internal',
+      version: '1.0.0',
+      private: true,
+      dependencies: { '@thallylabs/cli': '0.8.153' },
+    }),
+  ]
+  const previousPackages = currentPackages.map(({ workspace, manifest }) => ({
+    workspace,
+    manifest: structuredClone(manifest),
+  }))
+  const plan = planAutomaticReleaseBumps({
+    currentPackages,
+    previousPackages,
+    changedPaths: ['packages/cli/src/index.ts'],
+  })
+  const lockfile = {
+    packages: {
+      'packages/cli': { version: '0.8.153' },
+      'packages/internal': {
+        version: '1.0.0',
+        dependencies: { '@thallylabs/cli': '0.8.153' },
+      },
+    },
+  }
+
+  applyAutomaticReleaseBumps({ currentPackages, lockfile, plan })
+
+  assert.equal(currentPackages[0].manifest.version, '0.8.154')
+  assert.equal(currentPackages[1].manifest.version, '1.0.0')
+  assert.equal(currentPackages[1].manifest.dependencies['@thallylabs/cli'], '0.8.154')
+  assert.equal(lockfile.packages['packages/internal'].version, '1.0.0')
+  assert.equal(lockfile.packages['packages/internal'].dependencies['@thallylabs/cli'], '0.8.154')
+})
+
+test('fails closed when a workspace lockfile entry is missing', () => {
+  const currentPackages = [
+    pkg('packages/cli', { name: '@thallylabs/cli', version: '0.8.153' }),
+  ]
+  const previousPackages = [
+    { workspace: 'packages/cli', manifest: { name: '@thallylabs/cli', version: '0.8.153' } },
+  ]
+  const plan = planAutomaticReleaseBumps({
+    currentPackages,
+    previousPackages,
+    changedPaths: ['packages/cli/src/index.ts'],
+  })
+  assert.throws(() => applyAutomaticReleaseBumps({
+    currentPackages,
+    lockfile: { packages: {} },
+    plan,
+  }), /missing workspace packages\/cli/)
+})
