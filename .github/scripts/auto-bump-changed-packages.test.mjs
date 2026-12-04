@@ -66,9 +66,15 @@ test('discovers and bumps transitive publishable dependants and repins exact ver
   })
 
   const lockfile = {
-    packages: Object.fromEntries(currentPackages
-      .filter((item) => item.manifest.private !== true)
-      .map((item) => [item.workspace, { version: item.manifest.version }])),
+    packages: Object.fromEntries(currentPackages.map((item) => [
+      item.workspace,
+      {
+        version: item.manifest.version,
+        ...(item.manifest.dependencies ? { dependencies: { ...item.manifest.dependencies } } : {}),
+        ...(item.manifest.optionalDependencies ? { optionalDependencies: { ...item.manifest.optionalDependencies } } : {}),
+        ...(item.manifest.peerDependencies ? { peerDependencies: { ...item.manifest.peerDependencies } } : {}),
+      },
+    ])),
   }
   applyAutomaticReleaseBumps({ currentPackages, lockfile, plan })
 
