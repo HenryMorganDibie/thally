@@ -9,7 +9,8 @@
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { resolve } from 'node:path'
+import { isMainModule } from './main-module.mjs'
 
 const DEPENDENCY_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies']
 const VERSION_RE = /^(\\d+)\\.(\\d+)\\.(\\d+)$/
@@ -186,7 +187,7 @@ export function autoBumpChangedPackages(rootDirectory, baseRef) {
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (isMainModule(import.meta.url)) {
   const baseIndex = process.argv.indexOf('--base')
   const baseRef = baseIndex >= 0 ? process.argv[baseIndex + 1] : null
   if (!baseRef) throw new Error('Pass --base with the target branch or base commit.')
