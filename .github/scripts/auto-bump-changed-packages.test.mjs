@@ -29,6 +29,46 @@ test('bumps any changed publishable workspace without a hard-coded package list'
   assert.deepEqual(plan.versions, { '@thallylabs/cli': '0.8.154' })
 })
 
+test('repairs every independently changed workspace and the full dependant chain', () => {
+  const currentPackages = [
+    pkg('packages/core', { name: '@thallylabs/core', version: '0.2.20' }),
+    pkg('packages/create-thally-docs', { name: 'create-thally-docs', version: '0.10.150' }),
+    pkg('packages/mcp', {
+      name: '@thallylabs/mcp',
+      version: '0.10.151',
+      dependencies: {
+        '@thallylabs/core': '0.2.20',
+        'create-thally-docs': '0.10.150',
+      },
+    }),
+    pkg('packages/cli', {
+      name: '@thallylabs/cli',
+      version: '0.8.153',
+      dependencies: { '@thallylabs/mcp': '0.10.151' },
+    }),
+  ]
+  const previousPackages = currentPackages.map(({ workspace, manifest }) => ({
+    workspace,
+    manifest: structuredClone(manifest),
+  }))
+
+  const plan = planAutomaticReleaseBumps({
+    currentPackages,
+    previousPackages,
+    changedPaths: [
+      'packages/core/src/index.ts',
+      'packages/create-thally-docs/src/release.ts',
+    ],
+  })
+
+  assert.deepEqual(plan.versions, {
+    '@thallylabs/core': '0.2.21',
+    'create-thally-docs': '0.10.151',
+    '@thallylabs/mcp': '0.10.152',
+    '@thallylabs/cli': '0.8.154',
+  })
+})
+ 
 test('discovers and bumps transitive publishable dependants and repins exact versions', () => {
   const currentPackages = [
     pkg('packages/create-thally-docs', { name: 'create-thally-docs', version: '1.2.0' }),
