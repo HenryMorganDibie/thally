@@ -125,18 +125,7 @@ export function planAutomaticReleaseBumps({ currentPackages, previousPackages, c
     versions[manifest.name] = comparison === 0 ? patch(manifest.version, manifest.name) : manifest.version
   }
 
-  // Private workspaces are not released, but their dependency declarations
-  // and lockfile records must remain consistent when a public dependency moves.
-  const affected = new Set()
-  for (const item of currentPackages) {
-    const manifest = item.manifest
-    const referencesBumpedPackage = DEPENDENCY_FIELDS.some((field) =>
-      Object.keys(manifest[field] ?? {}).some((name) => versions[name] !== undefined),
-    )
-    if (referencesBumpedPackage) affected.add(item.workspace)
-  }
-
-  return { selected, versions, affected }
+  return { selected, versions }
 }
 
 export function applyAutomaticReleaseBumps({ currentPackages, lockfile, plan }) {
