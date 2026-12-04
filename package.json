@@ -30,7 +30,9 @@
     "reader-token": "tsx scripts/mint-reader-token.ts",
     "release:full": "node .github/scripts/start-full-release.mjs",
     "runtime-sources:build": "tsx scripts/build-runtime-sources.mts",
-    "packages:build": "node scripts/build-packages.mjs"
+    "packages:build": "node scripts/build-packages.mjs",
+    "setup:hooks": "node .github/scripts/install-git-hooks.mjs",
+    "test:release-autofix": "node --test .github/scripts/auto-bump-changed-packages.test.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
