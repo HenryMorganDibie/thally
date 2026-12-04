@@ -125,24 +125,35 @@ export function planAutomaticReleaseBumps({ currentPackages, previousPackages, c
     versions[manifest.name] = comparison === 0 ? patch(manifest.version, manifest.name) : manifest.version
   }
 
-  return { selected, versions }
+  // Private workspaces are not released, but their dependency declarations
+  // and lockfile records must remain consistent when a public dependency moves.
+  const affected = new Set()
+  for (const item of currentPackages) {
+    const manifest = item.manifest
+    const referencesBumpedPackage = DEPENDENCY_FIELDS.some((field) =>
+      Object.keys(manifest[field] ?? {}).some((name) => versions[name] !== undefined),
+    )
+    if (referencesBumpedPackage) affected.add(item.workspace)
+  }
+
+  return { selected, versions, affected }
 }
 
 export function applyAutomaticReleaseBumps({ currentPackages, lockfile, plan }) {
   for (const item of currentPackages) {
     const manifest = item.manifest
-    if (!plan.selected.has(manifest.name)) continue
-    manifest.version = plan.versions[manifest.name]
+    if (plan.selected.has(manifest.name)) manifest.version = plan.versions[manifest.name]
     for (const field of DEPENDENCY_FIELDS) {
       for (const dependencyName of Object.keys(manifest[field] ?? {})) {
-        if (plan.versions[dependencyName]) manifest[field][dependencyName] = plan.versions[dependencyName]
+        if (plan.versions[dependencyName] !== undefined) {
+          manifest[field][dependencyName] = plan.versions[dependencyName]
+        }
       }
     }
   }
 
   for (const item of currentPackages) {
     const manifest = item.manifest
-    if (manifest.private === true) continue
     const locked = lockfile.packages?.[item.workspace]
     if (!locked) throw new Error(`package-lock.json is missing workspace ${item.workspace}.`)
     locked.version = manifest.version
@@ -166,19 +177,34 @@ export function autoBumpChangedPackages(rootDirectory, baseRef) {
   const currentPackages = readCurrentPackages(root)
   const previousPackages = readPreviousPackages(root, baseSha)
   const plan = planAutomaticReleaseBumps({ currentPackages, previousPackages, changedPaths })
-  if (plan.selected.size === 0) return { changed: false, packages: [] }
+  if (plan.selected.size === 0) return { changed: false, packages: [], files: [] }
 
   const lockfilePath = resolve(root, 'package-lock.json')
   const lockfile = JSON.parse(readFileSync(lockfilePath, 'utf8'))
+  const originalManifests = new Map(currentPackages.map((item) => [
+    item.workspace,
+    JSON.stringify(item.manifest, null, 2) + '\n',
+  ]))
+  const originalLockfile = JSON.stringify(lockfile, null, 2) + '\n'
+
   applyAutomaticReleaseBumps({ currentPackages, lockfile, plan })
 
+  const files = []
   for (const item of currentPackages) {
-    writeFileSync(item.path, `${JSON.stringify(item.manifest, null, 2)}\n`)
+    const content = JSON.stringify(item.manifest, null, 2) + '\n'
+    if (content === originalManifests.get(item.workspace)) continue
+    writeFileSync(item.path, content)
+    files.push(item.path.slice(root.length + 1))
   }
-  writeFileSync(lockfilePath, `${JSON.stringify(lockfile, null, 2)}\n`)
+  const lockfileContent = JSON.stringify(lockfile, null, 2) + '\n'
+  if (lockfileContent !== originalLockfile) {
+    writeFileSync(lockfilePath, lockfileContent)
+    files.push('package-lock.json')
+  }
 
   return {
-    changed: true,
+    changed: files.length > 0,
+    files,
     packages: [...plan.selected].sort().map((name) => ({ name, version: plan.versions[name] })),
   }
 }
@@ -191,6 +217,9 @@ if (isMainModule(import.meta.url)) {
   if (!result.changed) {
     console.log('No changed publishable workspaces need a release bump.')
   } else {
+    const staged = spawnSync('git', ['add', '--', ...result.files], { cwd: process.cwd(), encoding: 'utf8' })
+    if (staged.status !== 0) throw new Error(staged.stderr.trim() || 'Could not stage repaired release files.')
     console.log(`Prepared release versions: ${result.packages.map((item) => `${item.name}@${item.version}`).join(', ')}`)
+    console.log(`Staged only repaired files: ${result.files.join(', ')}`)
   }
 }
