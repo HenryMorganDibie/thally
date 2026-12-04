@@ -172,24 +172,38 @@ export function autoBumpChangedPackages(rootDirectory, baseRef) {
   const lockfile = JSON.parse(readFileSync(lockfilePath, 'utf8'))
   const originalManifests = new Map(currentPackages.map((item) => [
     item.workspace,
-    JSON.stringify(item.manifest, null, 2) + '\n',
+    readFileSync(item.path, 'utf8'),
   ]))
-  const originalLockfile = JSON.stringify(lockfile, null, 2) + '\n'
+  const originalLockfile = readFileSync(lockfilePath, 'utf8')
 
   applyAutomaticReleaseBumps({ currentPackages, lockfile, plan })
 
-  const files = []
   for (const item of currentPackages) {
-    const content = JSON.stringify(item.manifest, null, 2) + '\n'
-    if (content === originalManifests.get(item.workspace)) continue
-    writeFileSync(item.path, content)
-    files.push(item.path.slice(root.length + 1))
+    const next = JSON.stringify(item.manifest, null, 2) + '\n'
+    if (next !== originalManifests.get(item.workspace)) writeFileSync(item.path, next)
   }
-  const lockfileContent = JSON.stringify(lockfile, null, 2) + '\n'
-  if (lockfileContent !== originalLockfile) {
-    writeFileSync(lockfilePath, lockfileContent)
-    files.push('package-lock.json')
+  writeFileSync(lockfilePath, JSON.stringify(lockfile, null, 2) + '\n')
+
+  // Updating workspace records alone is insufficient when a changed manifest
+  // introduces a new range or a previously absent transitive resolution. Let
+  // the repository's pinned npm major regenerate the complete lock graph.
+  const install = spawnSync('npm', [
+    'install',
+    '--package-lock-only',
+    '--ignore-scripts',
+    '--no-audit',
+    '--no-fund',
+  ], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+  if (install.status !== 0) {
+    throw new Error(
+      `Could not regenerate package-lock.json: ${install.stderr.trim() || install.stdout.trim()}`,
+    )
   }
+
+  const files = currentPackages
+    .filter((item) => readFileSync(item.path, 'utf8') !== originalManifests.get(item.workspace))
+    .map((item) => item.path.slice(root.length + 1))
+  if (readFileSync(lockfilePath, 'utf8') !== originalLockfile) files.push('package-lock.json')
 
   return {
     changed: files.length > 0,
