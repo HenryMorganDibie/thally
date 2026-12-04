@@ -15,13 +15,13 @@ const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)$/
 
 function git(root, args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
-  if (result.status !== 0) throw new Error(result.stderr.trim() || \`git \${args.join(' ')} failed\`)
+  if (result.status !== 0) throw new Error(result.stderr.trim() || `git ${args.join(' ')} failed`)
   return result.stdout
 }
 
 function parseVersion(value, name) {
   const match = VERSION_RE.exec(value ?? '')
-  if (!match) throw new Error(\`\${name} must use a stable semantic version; received \${value}.\`)
+  if (!match) throw new Error(`${name} must use a stable semantic version; received ${value}.`)
   return match.slice(1).map(Number)
 }
 
@@ -36,7 +36,7 @@ function compareVersions(left, right, name) {
 
 function patch(version, name) {
   const parts = parseVersion(version, name)
-  return \`\${parts[0]}.\${parts[1]}.\${parts[2] + 1}\`
+  return `${parts[0]}.${parts[1]}.${parts[2] + 1}`
 }
 
 function readCurrentPackages(root) {
@@ -44,7 +44,7 @@ function readCurrentPackages(root) {
     .filter((entry) => entry.isDirectory())
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((entry) => {
-      const workspace = \`packages/\${entry.name}\`
+      const workspace = `packages/${entry.name}`
       const path = resolve(root, workspace, 'package.json')
       return { workspace, path, manifest: JSON.parse(readFileSync(path, 'utf8')) }
     })
@@ -56,7 +56,7 @@ function readPreviousPackages(root, baseSha) {
     .filter((path) => /^packages\/[^/]+\/package\.json$/.test(path))
   return paths.map((path) => ({
     workspace: path.slice(0, -'/package.json'.length),
-    manifest: JSON.parse(git(root, ['show', \`\${baseSha}:\${path}\`])),
+    manifest: JSON.parse(git(root, ['show', `${baseSha}:${path}`])),
   }))
 }
 
@@ -67,7 +67,7 @@ export function planAutomaticReleaseBumps({ currentPackages, previousPackages, c
 
   for (const item of currentPackages) {
     const { name, version, private: isPrivate } = item.manifest
-    if (!name || byName.has(name)) throw new Error(\`\${item.workspace} has a missing or duplicate package name.\`)
+    if (!name || byName.has(name)) throw new Error(`${item.workspace} has a missing or duplicate package name.`)
     if (isPrivate !== true) parseVersion(version, name)
     byName.set(name, item)
   }
@@ -80,7 +80,7 @@ export function planAutomaticReleaseBumps({ currentPackages, previousPackages, c
 
   for (const workspace of previous.keys()) {
     if (!current.has(workspace) && previous.get(workspace)?.private !== true) {
-      throw new Error(\`Removed publishable workspace \${workspace} needs a separate sunset plan.\`)
+      throw new Error(`Removed publishable workspace ${workspace} needs a separate sunset plan.`)
     }
   }
 
@@ -116,11 +116,11 @@ export function planAutomaticReleaseBumps({ currentPackages, previousPackages, c
       continue
     }
     if (old.name !== manifest.name) {
-      throw new Error(\`\${item.workspace} changed package identity; manual release review is required.\`)
+      throw new Error(`${item.workspace} changed package identity; manual release review is required.`)
     }
     const comparison = compareVersions(manifest.version, old.version, manifest.name)
     if (comparison < 0) {
-      throw new Error(\`\${manifest.name} version \${manifest.version} is behind its base version \${old.version}.\`)
+      throw new Error(`${manifest.name} version ${manifest.version} is behind its base version ${old.version}.`)
     }
     versions[manifest.name] = comparison === 0 ? patch(manifest.version, manifest.name) : manifest.version
   }
@@ -144,7 +144,7 @@ export function applyAutomaticReleaseBumps({ currentPackages, lockfile, plan }) 
     const manifest = item.manifest
     if (manifest.private === true) continue
     const locked = lockfile.packages?.[item.workspace]
-    if (!locked) throw new Error(\`package-lock.json is missing workspace \${item.workspace}.\`)
+    if (!locked) throw new Error(`package-lock.json is missing workspace ${item.workspace}.`)
     locked.version = manifest.version
     for (const field of DEPENDENCY_FIELDS) {
       if (manifest[field] && Object.keys(manifest[field]).length) {
@@ -158,7 +158,7 @@ export function applyAutomaticReleaseBumps({ currentPackages, lockfile, plan }) 
 
 export function autoBumpChangedPackages(rootDirectory, baseRef) {
   const root = resolve(rootDirectory)
-  const baseSha = git(root, ['rev-parse', '--verify', \`\${baseRef}^{commit}\`]).trim()
+  const baseSha = git(root, ['rev-parse', '--verify', `${baseRef}^{commit}`]).trim()
   const changedPaths = git(root, ['diff', '--name-only', '-z', baseSha, '--', 'packages/'])
     .split('\0').filter(Boolean)
   if (changedPaths.length === 0) return { changed: false, packages: [] }
@@ -173,9 +173,9 @@ export function autoBumpChangedPackages(rootDirectory, baseRef) {
   applyAutomaticReleaseBumps({ currentPackages, lockfile, plan })
 
   for (const item of currentPackages) {
-    writeFileSync(item.path, \`\${JSON.stringify(item.manifest, null, 2)}\n\`)
+    writeFileSync(item.path, `${JSON.stringify(item.manifest, null, 2)}\n`)
   }
-  writeFileSync(lockfilePath, \`\${JSON.stringify(lockfile, null, 2)}\n\`)
+  writeFileSync(lockfilePath, `${JSON.stringify(lockfile, null, 2)}\n`)
 
   return {
     changed: true,
@@ -191,6 +191,6 @@ if (isMainModule(import.meta.url)) {
   if (!result.changed) {
     console.log('No changed publishable workspaces need a release bump.')
   } else {
-    console.log(\`Prepared release versions: \${result.packages.map((item) => \`\${item.name}@\${item.version}\`).join(', ')}\`)
+    console.log(`Prepared release versions: ${result.packages.map((item) => `${item.name}@${item.version}`).join(', ')}`)
   }
 }
