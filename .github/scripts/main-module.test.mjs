@@ -65,7 +65,7 @@ test("every script that checks for its own entry point uses the shared check", (
     assert.doesNotMatch(source, /import\.meta\.url\s*===|===\s*process\.argv\[1\]|fileURLToPath\(import\.meta\.url\)\s*===/, name);
     if (/isMainModule\(import\.meta\.url\)/.test(source)) guarded.push(name);
   }
-  assert.deepEqual(guarded.sort(), ["bump-release-packages.mjs", "plan-public-ci.mjs", "prepare-release-handoff.mjs",
+  assert.deepEqual(guarded.sort(), ["auto-bump-changed-packages.mjs", "bump-release-packages.mjs", "plan-public-ci.mjs", "prepare-release-handoff.mjs",
     "release-package-plan.mjs", "start-full-release.mjs", "starter-runtime-contract.mjs", "test-shards.mjs",
     "verify-release-install.mjs"]);
 });
