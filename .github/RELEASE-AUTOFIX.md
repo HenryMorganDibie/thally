@@ -27,9 +27,9 @@ preflight:
   advanced;
 - preserves an intentional higher version;
 - repins internal runtime dependencies to exact workspace versions;
-- synchronizes workspace version and dependency records in the root
-  `package-lock.json`; and
-- stages the generated manifest and lockfile changes with the user's commit.
+- synchronizes public and private workspace version/dependency records in the
+  root `package-lock.json`; and
+- stages only the manifest and lockfile files that the repair actually changed.
 
 The repair is deterministic and bounded. It does not rewrite package source,
 guess major/minor release intent, remove or rename published packages, or
