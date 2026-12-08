@@ -1,6 +1,6 @@
 {
   "name": "@thallylabs/cli",
-  "version": "0.8.154",
+  "version": "0.8.155",
   "description": "CLI for publishing Thally docs from Git and turning product changes into evidence-backed updates for human review.",
   "type": "module",
   "engines": {
@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
-    "@thallylabs/mcp": "0.10.153",
-    "create-thally-docs": "0.10.151"
+    "@thallylabs/mcp": "0.10.154",
+    "create-thally-docs": "0.10.152"
   },
   "devDependencies": {
     "@thallylabs/agent": "*",
