@@ -53,8 +53,8 @@ function resolveSpecId(specId?: string) {
  */
 const normalizedSpecs = new WeakMap<object, { document: unknown; spec: NormalizedSpec }>()
 
-const getNormalizedSpec = cache(async (specId?: string): Promise<NormalizedSpec> => {
-  if (apiReferenceConfig.specs.length === 0) return { operations: [], config: {} as NormalizedSpec['config'], servers: [] }
+const getNormalizedSpec = cache(async (specId?: string): Promise<NormalizedSpec | null> => {
+  if (apiReferenceConfig.specs.length === 0) return null
   const resolvedSpecId = resolveSpecId(specId)
   const config = getSpecConfig(apiReferenceConfig, resolvedSpecId)
   const resolved = await loadSpec(config)
@@ -68,6 +68,8 @@ const getNormalizedSpec = cache(async (specId?: string): Promise<NormalizedSpec>
 /** Every operation of one spec, including a page-only spec's, for frontmatter and Try It lookups. */
 const getSpecOperationNodes = cache(async (specId?: string): Promise<Array<ApiOperationNode>> => {
   const spec = await getNormalizedSpec(specId)
+  // An authored /api page can reach this lookup on a site without an OpenAPI spec.
+  if (!spec?.operations.length) return []
   const input = spec.config.source.type === 'file' ? spec.config.source.path : 'docs.json'
   const sourcePath = input.startsWith('/') ? path.posix.join('public', input.slice(1)) : input
   const source = await getContentSource().read(sourcePath)
@@ -250,8 +252,8 @@ function toNavigationItem({ operation, slug, href }: ApiOperationNode): ApiNavig
 }
 
 export async function buildApiNavigation(specId?: string): Promise<Array<ApiNavigationGroup>> {
-  if (apiReferenceConfig.specs.length === 0) return []
   const spec = await getNormalizedSpec(specId)
+  if (!spec) return []
   const nodes = await getApiOperationNodes(spec.config.id)
   const groupMap = new Map<string, Array<ApiNavigationItem>>()
 

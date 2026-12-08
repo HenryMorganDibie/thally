@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
-    "@thallylabs/mcp": "0.10.152",
-    "create-thally-docs": "0.10.150"
+    "@thallylabs/mcp": "0.10.153",
+    "create-thally-docs": "0.10.151"
   },
   "devDependencies": {
     "@thallylabs/agent": "*",
